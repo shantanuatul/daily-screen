@@ -4,42 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3efe6;--ink:#1c1a17;--muted:#6d675c;--line:rgba(0,0,0,.13)}
+:root{--bg:#f3efe6;--ink:#1c1a17;--muted:#6d675c;--line:rgba(0,0,0,.14)}
 body{--tint:#ddd6c6}
-body.dark{--bg:#12110e;--ink:#eee8da;--muted:#9f998b;--line:rgba(255,255,255,.14);--tint:#2a2721}
+body.dark{--bg:#12110e;--ink:#eee8da;--muted:#9f998b;--line:rgba(255,255,255,.15);--tint:#2a2721}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
 .sans{font-family:"Helvetica Neue",Arial,sans-serif}
 #screen{height:100vh;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:minmax(0,1fr) auto}
 #art{background:var(--tint);transition:background 3s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vw 3vw 2vw;gap:1.2vw;min-height:0}
-#artimg{max-width:100%;max-height:72vh;object-fit:contain;box-shadow:0 .8vw 2.5vw rgba(0,0,0,.3);opacity:0;transition:opacity 1.5s}
+#artimg{max-width:100%;max-height:70vh;object-fit:contain;box-shadow:0 .8vw 2.5vw rgba(0,0,0,.3);opacity:0;transition:opacity 1.5s}
 #artimg.on{opacity:1}
 #artcap{align-self:stretch}
 #arttitle{font-size:1.5vw;font-style:italic}
-#artmeta{font-size:.95vw;color:var(--muted);margin-top:.3vw}
-#artstory{font-size:.95vw;color:var(--muted);margin-top:.5vw;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#side{padding:2.6vw 3vw;display:flex;flex-direction:column;gap:2vw;min-height:0}
-.top{display:flex;justify-content:space-between;align-items:baseline}
-#date{font-size:1.2vw;color:var(--muted)}
-#clock{font-size:3.6vw}
-.label{font-size:.85vw;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.6vw}
-section{border-top:1px solid var(--line);padding-top:1.2vw}
-#headline{font-size:2.2vw;line-height:1.22}
-#context{font-size:1.15vw;line-height:1.5;color:var(--muted);margin-top:.8vw;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#src{font-size:.85vw;color:var(--muted);margin-top:.6vw}
+#artmeta{font-size:.9vw;color:var(--muted);margin-top:.3vw}
+#artstory{font-size:.9vw;color:var(--muted);margin-top:.5vw;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#side{padding:2.4vw 3vw 1.6vw;display:flex;flex-direction:column;gap:1.4vw;min-height:0;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+#day{font-size:2vw;line-height:1}
+#date{font-size:1.15vw;color:var(--muted);margin-top:.5vw}
+#clock{font-family:"Doto","DotGothic16",monospace;font-size:5.4vw;line-height:.8;letter-spacing:.02em}
+.label{font-size:.8vw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5vw}
+section{border-top:1px solid var(--line);padding-top:1vw}
+#newslist{list-style:none}
+#newslist li{padding:.55vw 0;border-bottom:1px solid var(--line)}
+#newslist li:last-child{border-bottom:0}
+.h{font-size:1.3vw;line-height:1.25}
+.h.lead{font-size:1.75vw}
+.nmeta{font-size:.78vw;color:var(--muted);margin-top:.25vw}
+.sum{font-size:.98vw;line-height:1.45;color:var(--muted);margin-top:.35vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #wordbox{margin-top:auto}
-#word{font-size:2.6vw}
-#pos{font-size:1vw;color:var(--muted);font-style:italic}
-#def{font-size:1.15vw;line-height:1.5;margin-top:.4vw}
-#ex{font-size:1.05vw;color:var(--muted);font-style:italic;margin-top:.4vw}
-#note{font-size:1.25vw;font-style:italic}
+#word{font-size:2.3vw}
+#say{font-size:1vw;color:var(--muted);letter-spacing:.04em}
+#def{font-size:1.1vw;line-height:1.45;margin-top:.3vw}
+#tip{font-size:.95vw;color:var(--muted);margin-top:.3vw}
+#ex{font-size:1vw;font-style:italic;margin-top:.3vw}
+#drill{font-size:.95vw;line-height:1.45;margin-top:.7vw;padding:.6vw .8vw;border:1px dashed var(--muted)}
+#note{font-size:1.15vw;font-style:italic}
 #bar{grid-column:1/3;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 2fr}
-#weather{padding:1.3vw 3vw;border-right:1px solid var(--line);display:flex;gap:1.5vw;align-items:center}
+#weather{padding:1.2vw 3vw;border-right:1px solid var(--line);display:flex;gap:1.5vw;align-items:center}
 #temp{font-size:3vw}
-#wdesc{font-size:1.05vw;color:var(--muted);line-height:1.5;white-space:pre-line}
-#todo{padding:1.3vw 3vw}
-#todolist{list-style:none;display:flex;flex-wrap:wrap;gap:.6vw 2.4vw;font-size:1.35vw}
+#wdesc{font-size:1vw;color:var(--muted);line-height:1.5;white-space:pre-line}
+#todo{padding:1.2vw 3vw}
+#todolist{list-style:none;display:flex;flex-wrap:wrap;gap:.6vw 2.4vw;font-size:1.3vw}
 #todolist li::before{content:"○  ";color:var(--muted)}
 #todolist li.done{color:var(--muted);text-decoration:line-through}
 #todolist li.done::before{content:"●  "}
@@ -60,18 +71,21 @@ body.noart #bar{grid-column:1/2}
     </div>
   </div>
   <div id="side">
-    <div class="top"><p id="date" class="sans"></p><p id="clock"></p></div>
+    <div class="top">
+      <div><p id="day"></p><p id="date" class="sans"></p></div>
+      <p id="clock"></p>
+    </div>
     <section id="news">
-      <p class="label sans">India today</p>
-      <p id="headline"></p>
-      <p id="context" class="sans"></p>
-      <p id="src" class="sans"></p>
+      <p class="label sans">India · the last few days</p>
+      <ol id="newslist"></ol>
     </section>
     <section id="wordbox">
-      <p class="label sans">Word of the day</p>
-      <p><span id="word"></span>&nbsp; <span id="pos"></span></p>
+      <p class="label sans">Speak clearly</p>
+      <p><span id="word"></span>&nbsp;&nbsp;<span id="say" class="sans"></span></p>
       <p id="def" class="sans"></p>
+      <p id="tip" class="sans"></p>
       <p id="ex"></p>
+      <p id="drill" class="sans"></p>
     </section>
     <section id="notebox"><p id="note"></p></section>
   </div>
@@ -92,8 +106,17 @@ const localDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/86
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const strip=s=>(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const show=(id,on)=>$(id).classList.toggle('hide',!on);
-const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
+const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 
+function timed(url,ms=15000){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+  return fetch(url,{signal:c.signal,cache:'no-store'}).finally(()=>clearTimeout(t));
+}
+async function getJSON(url){
+  const r=await timed(url);
+  if(!r.ok) throw new Error(`${new URL(url).hostname} returned ${r.status}`);
+  return r.json();
+}
 async function gh(path){
   try{
     const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,
@@ -107,7 +130,8 @@ const booted=dayKey();
 function tick(){
   const d=new Date();
   $('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  $('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  $('day').textContent=d.toLocaleDateString('en-IN',{weekday:'long'});
+  $('date').textContent=d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
   if(dayKey(d)!==booted) location.reload();
 }
 
@@ -126,29 +150,87 @@ async function weather(cfg){
   $('wdesc').textContent=`${name} · ${WMO(w.current.weather_code)}\nHigh ${Math.round(w.daily.temperature_2m_max[0])}° · Low ${Math.round(w.daily.temperature_2m_min[0])}°${aqi}`;
 }
 
+async function fromCleveland(a,seed){
+  const base='https://openaccess-api.clevelandart.org/api/artworks/?';
+  const p=new URLSearchParams({has_image:'1',limit:'1'});
+  if(a.medium!=='any') p.set('type',a.medium);
+  if(a.region==='india') p.set('department','Indian and Southeast Asian Art');
+  const total=((await getJSON(base+p)).info||{}).total||0;
+  if(!total) throw new Error('no matches');
+  p.set('skip',String(seed%total));
+  const w=((await getJSON(base+p)).data||[])[0];
+  const img=w&&w.images&&w.images.web&&w.images.web.url;
+  if(!img) throw new Error('no image');
+  const who=(w.creators&&w.creators[0]&&w.creators[0].description)||[].concat(w.culture||[])[0]||'';
+  return {img,title:w.title,src:'Cleveland Museum of Art',
+    meta:[who,w.creation_date,w.technique||w.type].filter(Boolean).join(' · '),
+    story:strip(w.fun_fact||w.wall_description||w.description)};
+}
+
+async function fromChicago(a,seed){
+  const base='https://api.artic.edu/api/v1/artworks/search?';
+  const p=new URLSearchParams({'query[term][is_public_domain]':'true',limit:'1',
+    fields:'title,image_id,artist_display,date_display,medium_display,short_description'});
+  const q=[a.medium!=='any'?a.medium:'',a.region==='india'?'India':''].join(' ').trim();
+  if(q) p.set('q',q);
+  const total=Math.min(((await getJSON(base+p)).pagination||{}).total||0,9000);
+  if(!total) throw new Error('no matches');
+  p.set('page',String(1+seed%total));
+  const w=((await getJSON(base+p)).data||[])[0];
+  if(!w||!w.image_id) throw new Error('no image');
+  return {img:`https://www.artic.edu/iiif/2/${w.image_id}/full/843,/0/default.jpg`,title:w.title,src:'Art Institute of Chicago',
+    meta:[(w.artist_display||'').split('\n')[0],w.date_display,w.medium_display].filter(Boolean).join(' · '),
+    story:strip(w.short_description)};
+}
+
+async function fromMet(a,seed){
+  const q=a.medium!=='any'?a.medium:(a.region==='india'?'India':'art');
+  const s=await getJSON(`https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=${encodeURIComponent(q)}${a.region==='india'?'&geoLocation=India':''}`);
+  const ids=s.objectIDs||[];
+  for(let k=0;k<5&&ids.length;k++){
+    const o=await getJSON(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${ids[(seed+k*7919)%ids.length]}`);
+    if(o.isPublicDomain&&o.primaryImageSmall) return {img:o.primaryImageSmall,title:o.title,src:'The Met',story:'',
+      meta:[o.artistDisplayName||o.culture,o.objectDate,o.medium].filter(Boolean).join(' · ')};
+  }
+  throw new Error('nothing public domain found');
+}
+
+function showArt(r){
+  return new Promise((resolve,reject)=>{
+    const img=$('artimg');
+    img.classList.remove('on');
+    img.onload=()=>{
+      $('arttitle').textContent=r.title||'Untitled';
+      $('artmeta').textContent=[r.meta,r.src].filter(Boolean).join('  ·  ');
+      $('artstory').textContent=r.story||'';
+      img.classList.add('on'); resolve();
+    };
+    img.onerror=()=>reject(new Error('image file would not load'));
+    img.referrerPolicy='no-referrer';
+    img.src=r.img;
+  });
+}
+
 let artKey='';
 async function art(cfg){
-  const a=cfg.art||{};
-  const key=[dayKey(),a.medium||'any',a.region||'any',a.shuffle||0].join('|');
+  const a=Object.assign({medium:'any',region:'any',shuffle:0},cfg.art||{});
+  const key=[dayKey(),a.medium,a.region,a.shuffle].join('|');
   if(key===artKey) return;
-  const base='https://openaccess-api.clevelandart.org/api/artworks/?';
-  const p=new URLSearchParams({cc0:'1',has_image:'1',limit:'1'});
-  if(a.medium&&a.medium!=='any') p.set('type',a.medium);
-  if(a.region==='india') p.set('department','Indian and Southeast Asian Art');
-  let total=((await getJSON(base+p)).info||{}).total||0;
-  if(!total){p.delete('type');p.delete('department');total=(await getJSON(base+p)).info.total}
-  p.set('skip',String(hash(key)%total));
-  const w=(await getJSON(base+p)).data[0];
-  const img=$('artimg');
-  img.classList.remove('on');
-  img.onload=()=>img.classList.add('on');
-  img.src=w.images.web.url;
-  $('arttitle').textContent=w.title||'Untitled';
-  const who=(w.creators&&w.creators[0]&&w.creators[0].description)||[].concat(w.culture||[])[0]||'';
-  $('artmeta').textContent=[who,w.creation_date,w.technique||w.type].filter(Boolean).join(' · ');
-  $('artstory').textContent=strip(w.fun_fact||w.wall_description||w.description);
-  artKey=key;
-  if(!cfg.theme||cfg.theme.tint!==false) tint(w.images.web.url);
+  const seed=hash(key), errors=[];
+  for(const [name,source] of [['Cleveland',fromCleveland],['Chicago',fromChicago],['Met',fromMet]]){
+    try{
+      const r=await source(a,seed);
+      await showArt(r);
+      artKey=key;
+      if(!cfg.theme||cfg.theme.tint!==false) tint(r.img);
+      return;
+    }catch(e){errors.push(`${name}: ${e.message}`)}
+  }
+  $('artimg').classList.remove('on');
+  $('arttitle').textContent='The artwork could not load';
+  $('artmeta').textContent=errors.join('  |  ');
+  $('artstory').textContent='';
+  throw new Error('art');
 }
 
 function tint(url){
@@ -165,29 +247,40 @@ function tint(url){
   i.src=url;
 }
 
+const fmtDay=iso=>new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 async function news(cfg){
   const pin=cfg.pinned||{};
-  let item;
-  if(pin.title) item={title:pin.title,summary:pin.context,source:'Pinned by you'};
-  else item=((await gh('news.json')).items||[])[0];
-  if(!item) return show('news',false);
-  $('headline').textContent=item.title;
-  $('context').textContent=item.summary||'';
-  $('src').textContent=item.source||'';
+  let items=[];
+  try{items=((await gh('news.json')).top||[]).slice()}catch(e){}
+  if(pin.title) items.unshift({title:pin.title,summary:pin.context,source:'Pinned by you'});
+  items=items.slice(0,3);
+  if(!items.length) return show('news',false);
+  $('newslist').replaceChildren(...items.map((n,i)=>{
+    const li=make('li');
+    li.append(make('p',i?'h':'h lead',n.title));
+    li.append(make('p','nmeta sans',[n.source,n.date?fmtDay(n.date):'',n.outlets>1?`covered by ${n.outlets} outlets`:''].filter(Boolean).join(' · ')));
+    if(i===0&&n.summary) li.append(make('p','sum sans',n.summary));
+    return li;
+  }));
 }
 
-function word(cfg){
-  const L=cfg.words||[];
+let lib=null;
+async function word(cfg){
+  if(!lib){try{lib=await gh('words.json')}catch(e){lib={}}}
+  const L=[...(lib.words||[]),...(cfg.words||[])];
   if(!L.length) return show('wordbox',false);
-  const w=L[localDay()%L.length];
-  $('word').textContent=w.word; $('pos').textContent=w.pos||'';
-  $('def').textContent=w.def||''; $('ex').textContent=w.example||'';
+  const day=localDay(), w=L[day%L.length], D=lib.drills||[];
+  $('word').textContent=w.word;
+  $('say').textContent=w.say?`/ ${w.say} /`:(w.pos||'');
+  $('def').textContent=w.def||'';
+  $('tip').textContent=w.note||(w.instead?`Use instead of “${w.instead}”`:'');
+  $('ex').textContent=w.example?`“${w.example}”`:'';
+  $('drill').textContent=D.length?`Practise aloud — ${D[day%D.length]}`:'';
+  show('drill',D.length>0);
 }
 
 function todo(cfg){
-  $('todolist').replaceChildren(...(cfg.actions||[]).map(a=>{
-    const li=document.createElement('li');li.textContent=a.text;if(a.done)li.className='done';return li;
-  }));
+  $('todolist').replaceChildren(...(cfg.actions||[]).map(a=>make('li',a.done?'done':'',a.text)));
 }
 
 async function run(){
@@ -199,11 +292,11 @@ async function run(){
   show('art',on('art'));show('news',on('news'));show('wordbox',on('word'));
   show('weather',on('weather')&&!!cfg.city);show('todo',on('actions'));
   $('note').textContent=cfg.note||'';show('notebox',!!cfg.note);
-  if(on('word')) word(cfg);
   if(on('actions')) todo(cfg);
   const jobs=[];
   if(on('art')) jobs.push(art(cfg));
   if(on('news')) jobs.push(news(cfg));
+  if(on('word')) jobs.push(word(cfg));
   if(on('weather')&&cfg.city) jobs.push(weather(cfg));
   const bad=(await Promise.allSettled(jobs)).filter(r=>r.status==='rejected').length;
   const d=new Date();
