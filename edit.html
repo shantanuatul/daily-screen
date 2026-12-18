@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Daily · edit</title>
+<style>
+body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;padding:16px 16px 110px;background:#f3efe6;color:#1c1a17;max-width:560px}
+h1{font:italic 28px Georgia,serif;margin:8px 0 4px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#6d675c;margin:30px 0 8px}
+input,select,textarea,button{font:inherit;border:1px solid #cfc8b8;border-radius:10px;padding:10px;background:#fff;color:inherit}
+input[type=checkbox]{width:22px;height:22px;padding:0;flex:none}
+textarea{min-height:64px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row input:not([type=checkbox]),.grow{flex:1;min-width:0}
+.stack>*{display:block;width:100%;box-sizing:border-box;margin:6px 0}
+.chip{display:inline-flex;gap:8px;align-items:center;margin:6px 14px 6px 0}
+.small{font-size:14px;color:#6d675c}
+#msg{font-size:14px;color:#6d675c;min-height:20px}
+.save{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:#1c1a17;color:#f3efe6;border:0;padding:15px;font-weight:600}
+summary{color:#6d675c;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>Daily screen</h1>
+<p id="msg"></p>
+
+<details id="conn"><summary>GitHub connection</summary>
+  <p class="small">Paste a fine-grained token with Contents read and write access to this repository only. It stays on this phone.</p>
+  <div class="row"><input id="token" type="password" placeholder="github_pat_…"><button id="savetok">Connect</button></div>
+</details>
+
+<h2>Today's actions</h2>
+<div id="actions"></div>
+<div class="row"><input id="newact" placeholder="Add an action"><button id="addact">Add</button></div>
+<button id="cleardone">Clear done items</button>
+
+<h2>Headline</h2>
+<p class="small">Leave empty to use the automatic India headline.</p>
+<div class="stack">
+  <input id="pintitle" placeholder="Pin your own headline">
+  <textarea id="pincontext" placeholder="Context (optional)"></textarea>
+</div>
+
+<h2>Art</h2>
+<div class="stack">
+  <select id="medium">
+    <option value="any">Any medium</option>
+    <option>Painting</option><option>Sculpture</option><option>Photograph</option>
+    <option>Drawing</option><option>Print</option><option>Textile</option>
+    <option>Ceramic</option><option>Metalwork</option><option>Jewelry</option>
+    <option>Glass</option><option>Manuscript</option>
+  </select>
+  <select id="region">
+    <option value="any">From anywhere in the world</option>
+    <option value="india">Indian and Southeast Asian art</option>
+  </select>
+  <button id="shuffle">Show a different piece today</button>
+</div>
+
+<h2>Words</h2>
+<div id="words"></div>
+<div class="stack">
+  <input id="w-word" placeholder="Word">
+  <input id="w-pos" placeholder="Part of speech (noun, verb…)">
+  <textarea id="w-def" placeholder="Definition"></textarea>
+  <input id="w-ex" placeholder="Example sentence (optional)">
+  <button id="addword">Add word</button>
+</div>
+
+<h2>Weather location</h2>
+<p class="small" id="citynow"></p>
+<div class="row"><input id="cityq" placeholder="Search a city"><button id="citygo">Search</button></div>
+<div id="cityres" class="stack"></div>
+
+<h2>Note on screen</h2>
+<div class="stack"><textarea id="note" placeholder="A line to see all day (optional)"></textarea></div>
+
+<h2>Show on screen</h2>
+<div id="mods"></div>
+
+<h2>Look</h2>
+<div class="stack">
+  <select id="theme">
+    <option value="auto">Auto (dark from 7 pm to 6 am)</option>
+    <option value="light">Always light</option>
+    <option value="dark">Always dark</option>
+  </select>
+</div>
+<label class="chip"><input type="checkbox" id="tint"> Tint background from the artwork</label>
+
+<button class="save" id="save">Save to TV</button>
+
+<script>
+const OWNER='your-github-username', REPO='daily-screen', BRANCH='main';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`;
+
+const $=id=>document.getElementById(id);
+let cfg, sha;
+const say=t=>{$('msg').textContent=t};
+const hdr=()=>({Authorization:'Bearer '+(localStorage.getItem('gh_token')||''),Accept:'application/vnd.github+json'});
+const dec=b=>JSON.parse(decodeURIComponent(escape(atob(b.replace(/\n/g,'')))));
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o,null,2))));
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+
+async function load(){
+  if(!localStorage.getItem('gh_token')){$('conn').open=true;return say('Connect GitHub to start.')}
+  say('Loading…');
+  const r=await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`,{headers:hdr(),cache:'no-store'});
+  if(!r.ok){$('conn').open=true;return say(`Couldn't load settings (${r.status}). Check the token.`)}
+  const j=await r.json(); sha=j.sha; cfg=dec(j.content); fill(); say('Ready.');
+}
+
+async function save(){
+  if(!cfg) return say('Connect first.');
+  collect(); say('Saving…');
+  const r=await fetch(API,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Edit from phone',content:enc(cfg),sha,branch:BRANCH})});
+  if(r.status===409||r.status===422){say('Settings changed elsewhere. Reloaded; please redo your edit.');return load()}
+  if(!r.ok) return say(`Save failed (${r.status}).`);
+  sha=(await r.json()).content.sha;
+  say('Saved. The TV updates within 5 minutes.');
+}
+
+const MODS=[['art','Art'],['news','Headline'],['weather','Weather'],['word','Word'],['actions','Actions']];
+function fill(){
+  cfg.modules??={}; cfg.art??={}; cfg.theme??={}; cfg.pinned??={}; cfg.actions??=[]; cfg.words??=[];
+  $('pintitle').value=cfg.pinned.title||''; $('pincontext').value=cfg.pinned.context||'';
+  $('medium').value=cfg.art.medium||'any'; $('region').value=cfg.art.region||'any';
+  $('note').value=cfg.note||''; $('theme').value=cfg.theme.mode||'auto'; $('tint').checked=cfg.theme.tint!==false;
+  $('citynow').textContent=cfg.city?`Now: ${cfg.city.name}`:'No city set yet.';
+  $('mods').replaceChildren(...MODS.map(([k,l])=>el('label',{className:'chip'},
+    el('input',{type:'checkbox',checked:cfg.modules[k]!==false,onchange:e=>{cfg.modules[k]=e.target.checked}}),l)));
+  drawActions(); drawWords();
+}
+
+function collect(){
+  cfg.pinned={title:$('pintitle').value.trim(),context:$('pincontext').value.trim()};
+  cfg.art.medium=$('medium').value; cfg.art.region=$('region').value;
+  cfg.note=$('note').value.trim();
+  cfg.theme={mode:$('theme').value,tint:$('tint').checked};
+}
+
+function drawActions(){
+  $('actions').replaceChildren(...cfg.actions.map((a,i)=>el('div',{className:'row'},
+    el('input',{type:'checkbox',checked:!!a.done,onchange:e=>{a.done=e.target.checked}}),
+    el('input',{value:a.text,oninput:e=>{a.text=e.target.value}}),
+    el('button',{textContent:'✕',onclick:()=>{cfg.actions.splice(i,1);drawActions()}}))));
+}
+
+function drawWords(){
+  $('words').replaceChildren(...cfg.words.map((w,i)=>el('div',{className:'row'},
+    el('span',{className:'grow',textContent:`${w.word} — ${w.def}`}),
+    el('button',{textContent:'✕',onclick:()=>{cfg.words.splice(i,1);drawWords()}}))));
+}
+
+$('savetok').onclick=()=>{localStorage.setItem('gh_token',$('token').value.trim());$('token').value='';$('conn').open=false;load()};
+$('addact').onclick=()=>{if(!cfg)return;const t=$('newact').value.trim();if(!t)return say('Type an action first.');cfg.actions.push({text:t,done:false});$('newact').value='';drawActions()};
+$('newact').onkeydown=e=>{if(e.key==='Enter')$('addact').click()};
+$('cleardone').onclick=()=>{if(!cfg)return;cfg.actions=cfg.actions.filter(a=>!a.done);drawActions()};
+$('addword').onclick=()=>{
+  if(!cfg)return;
+  const w={word:$('w-word').value.trim(),pos:$('w-pos').value.trim(),def:$('w-def').value.trim(),example:$('w-ex').value.trim()};
+  if(!w.word||!w.def) return say('A word needs at least the word and a definition.');
+  cfg.words.push(w); ['w-word','w-pos','w-def','w-ex'].forEach(id=>{$(id).value=''}); drawWords();
+};
+$('shuffle').onclick=()=>{if(!cfg)return;cfg.art.shuffle=(cfg.art.shuffle||0)+1;save()};
+$('citygo').onclick=async()=>{
+  const q=$('cityq').value.trim(); if(!q||!cfg) return;
+  const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5`)).json();
+  if(!r.results) return say('No city found.');
+  $('cityres').replaceChildren(...r.results.map(c=>el('button',{
+    textContent:[c.name,c.admin1,c.country].filter(Boolean).join(', '),
+    onclick:()=>{cfg.city={name:c.name,lat:c.latitude,lon:c.longitude};$('citynow').textContent=`Now: ${c.name} (tap Save)`;$('cityres').replaceChildren()}
+  })));
+};
+$('save').onclick=save;
+load();
+</script>
+</body>
+</html>
