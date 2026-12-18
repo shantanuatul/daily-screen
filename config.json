@@ -14,7 +14,7 @@
   "art": {
     "medium": "any",
     "region": "any",
-    "shuffle": 0
+    "shuffle": 1
   },
   "pinned": {
     "title": "",
