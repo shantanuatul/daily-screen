@@ -1,0 +1,13 @@
+{
+  "city": { "name": "Mumbai", "lat": 19.07, "lon": 72.88 },
+  "modules": { "art": true, "news": true, "weather": true, "word": true, "actions": true },
+  "art": { "medium": "any", "region": "any", "shuffle": 0 },
+  "pinned": { "title": "", "context": "" },
+  "actions": [ { "text": "Try the daily screen", "done": false } ],
+  "words": [
+    { "word": "apricity", "pos": "noun", "def": "The warmth of the sun in winter.", "example": "We sat on the steps, soaking up the December apricity." },
+    { "word": "petrichor", "pos": "noun", "def": "The earthy smell that comes with the first rain after a dry spell.", "example": "The first monsoon shower filled the street with petrichor." }
+  ],
+  "note": "",
+  "theme": { "mode": "auto", "tint": true }
+}
