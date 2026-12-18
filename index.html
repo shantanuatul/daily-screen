@@ -9,67 +9,89 @@
 <link href="https://fonts.googleapis.com/css2?family=Doto&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3efe6;--ink:#1c1a17;--muted:#6d675c;--line:rgba(0,0,0,.14)}
+:root{--bg:#f3efe6;--ink:#1c1a17;--muted:#6d675c;--line:rgba(0,0,0,.14);--k:1}
 body{--tint:#ddd6c6}
 body.dark{--bg:#12110e;--ink:#eee8da;--muted:#9f998b;--line:rgba(255,255,255,.15);--tint:#2a2721}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
 .sans{font-family:"Helvetica Neue",Arial,sans-serif}
-#screen{height:100vh;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:minmax(0,1fr) auto}
-#art{background:var(--tint);transition:background 3s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vw 3vw 2vw;gap:1.2vw;min-height:0}
-#artimg{max-width:100%;max-height:70vh;object-fit:contain;box-shadow:0 .8vw 2.5vw rgba(0,0,0,.3);opacity:0;transition:opacity 1.5s}
+.c1,.c2,.c3{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.c1{-webkit-line-clamp:1}.c2{-webkit-line-clamp:2}.c3{-webkit-line-clamp:3}
+.hide{display:none!important}
+
+#screen{height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 20vh}
+
+#art{background:var(--tint);transition:background 3s;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.6vw;padding:3.5vw 5vw 2vw;min-height:0;overflow:hidden}
+#frame{position:relative;min-height:0}
+#artimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .6vw 1.6vw rgba(0,0,0,.35));opacity:0;transition:opacity 1.5s}
 #artimg.on{opacity:1}
-#artcap{align-self:stretch}
-#arttitle{font-size:1.5vw;font-style:italic}
-#artmeta{font-size:.9vw;color:var(--muted);margin-top:.3vw}
-#artstory{font-size:.9vw;color:var(--muted);margin-top:.5vw;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#side{padding:2.4vw 3vw 1.6vw;display:flex;flex-direction:column;gap:1.4vw;min-height:0;overflow:hidden}
+#arttitle{font-size:calc(var(--k)*1.45vw);font-style:italic;line-height:1.25}
+#artmeta{font-size:calc(var(--k)*.85vw);color:var(--muted);margin-top:.4vw}
+#artstory{font-size:calc(var(--k)*.85vw);color:var(--muted);margin-top:.4vw;line-height:1.45}
+
+#side{padding:2.4vw 3vw 1.6vw;display:flex;flex-direction:column;gap:1.3vw;min-height:0;overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 #day{font-size:2vw;line-height:1}
 #date{font-size:1.15vw;color:var(--muted);margin-top:.5vw}
-#clock{font-family:"Doto","DotGothic16",monospace;font-size:5.4vw;line-height:.8;letter-spacing:.02em}
-.label{font-size:.8vw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5vw}
+#clock{font-family:"Doto","DotGothic16",monospace;font-size:5.4vw;line-height:.8}
+.label{font-size:calc(var(--k)*.78vw);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5vw}
 section{border-top:1px solid var(--line);padding-top:1vw}
 #newslist{list-style:none}
-#newslist li{padding:.55vw 0;border-bottom:1px solid var(--line)}
+#newslist li{padding:.5vw 0;border-bottom:1px solid var(--line)}
 #newslist li:last-child{border-bottom:0}
-.h{font-size:1.3vw;line-height:1.25}
-.h.lead{font-size:1.75vw}
-.nmeta{font-size:.78vw;color:var(--muted);margin-top:.25vw}
-.sum{font-size:.98vw;line-height:1.45;color:var(--muted);margin-top:.35vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#wordbox{margin-top:auto}
-#word{font-size:2.3vw}
-#say{font-size:1vw;color:var(--muted);letter-spacing:.04em}
-#def{font-size:1.1vw;line-height:1.45;margin-top:.3vw}
-#tip{font-size:.95vw;color:var(--muted);margin-top:.3vw}
-#ex{font-size:1vw;font-style:italic;margin-top:.3vw}
-#drill{font-size:.95vw;line-height:1.45;margin-top:.7vw;padding:.6vw .8vw;border:1px dashed var(--muted)}
-#note{font-size:1.15vw;font-style:italic}
-#bar{grid-column:1/3;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 2fr}
-#weather{padding:1.2vw 3vw;border-right:1px solid var(--line);display:flex;gap:1.5vw;align-items:center}
-#temp{font-size:3vw}
-#wdesc{font-size:1vw;color:var(--muted);line-height:1.5;white-space:pre-line}
-#todo{padding:1.2vw 3vw}
-#todolist{list-style:none;display:flex;flex-wrap:wrap;gap:.6vw 2.4vw;font-size:1.3vw}
-#todolist li::before{content:"○  ";color:var(--muted)}
+.h{font-size:calc(var(--k)*1.25vw);line-height:1.25}
+.h.lead{font-size:calc(var(--k)*1.65vw)}
+.nmeta{font-size:calc(var(--k)*.75vw);color:var(--muted);margin-top:.25vw}
+.sum{font-size:calc(var(--k)*.95vw);line-height:1.45;color:var(--muted);margin-top:.3vw}
+.empty{font-size:calc(var(--k)*1vw);color:var(--muted);font-style:italic}
+#todolist{list-style:none}
+#todolist.two{columns:2;column-gap:2.4vw}
+#todolist li{font-size:calc(var(--k)*1.4vw);line-height:1.3;padding:.45vw 0;border-bottom:1px solid var(--line);break-inside:avoid;display:flex;gap:.8vw}
+#todolist li::before{content:"○";color:var(--muted)}
 #todolist li.done{color:var(--muted);text-decoration:line-through}
-#todolist li.done::before{content:"●  "}
-.hide{display:none!important}
+#todolist li.done::before{content:"●"}
+#note{font-size:calc(var(--k)*1.1vw);font-style:italic}
+
+#bar{grid-column:1/3;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0;overflow:hidden}
+#weather{padding:1.4vw 3vw 1.4vw 5vw;border-right:1px solid var(--line);display:flex;align-items:center;gap:1.8vw;min-width:0;overflow:hidden}
+#wicon{width:calc(var(--k)*5vw);height:calc(var(--k)*5vw);flex:none}
+#wicon svg,.hr svg{width:100%;height:100%;display:block}
+.wmain{min-width:0}
+#temp{font-size:calc(var(--k)*3.2vw);line-height:1}
+#wcond{font-size:calc(var(--k)*1vw);color:var(--muted);margin-left:.6vw}
+#range{display:flex;align-items:center;gap:.6vw;margin-top:.7vw;font-size:calc(var(--k)*.85vw);color:var(--muted)}
+.track{position:relative;width:9vw;height:.35vw;border-radius:1vw;background:linear-gradient(90deg,#6aa9d8,#f2b84b)}
+#dot{position:absolute;top:50%;left:50%;width:.9vw;height:.9vw;border-radius:50%;background:var(--ink);border:.18vw solid var(--bg);transform:translate(-50%,-50%)}
+#aqi{display:inline-block;margin-top:.7vw;font-size:calc(var(--k)*.85vw);padding:.2vw .6vw;border-radius:.3vw;color:#1c1a17}
+#hours{display:flex;gap:1.4vw;margin-left:auto}
+.hr{text-align:center;font-size:calc(var(--k)*.8vw);color:var(--muted)}
+.hr div{width:calc(var(--k)*2vw);height:calc(var(--k)*2vw);margin:.3vw auto;color:var(--ink)}
+.hr b{display:block;font-weight:normal;color:var(--ink);font-size:calc(var(--k)*1vw)}
+
+#wordbox{padding:1.4vw 3vw;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2vw;align-content:center;min-width:0;overflow:hidden}
+#wordbox .label{grid-column:1/3}
+#word{font-size:calc(var(--k)*2.1vw);line-height:1.1}
+#say{font-size:calc(var(--k)*.9vw);color:var(--muted)}
+#def{font-size:calc(var(--k)*1vw);line-height:1.4;margin-top:.3vw}
+#tip{font-size:calc(var(--k)*.85vw);color:var(--muted);margin-top:.3vw}
+#ex{font-size:calc(var(--k)*.95vw);font-style:italic;line-height:1.4}
+#drill{font-size:calc(var(--k)*.85vw);line-height:1.4;margin-top:.5vw;padding:.5vw .7vw;border:1px dashed var(--muted)}
+
 body.noart #screen{grid-template-columns:1fr}
-body.noart #bar{grid-column:1/2}
-#status{position:fixed;right:.8vw;bottom:.5vw;font-size:.7vw;color:var(--muted);opacity:.6}
+#status{position:fixed;right:.8vw;bottom:.4vw;font-size:.65vw;color:var(--muted);opacity:.6}
 </style>
 </head>
 <body>
 <div id="screen">
   <div id="art">
-    <img id="artimg" alt="">
+    <div id="frame"><img id="artimg" alt=""></div>
     <div id="artcap">
-      <p id="arttitle"></p>
-      <p id="artmeta" class="sans"></p>
-      <p id="artstory" class="sans"></p>
+      <p id="arttitle" class="c2"></p>
+      <p id="artmeta" class="sans c1"></p>
+      <p id="artstory" class="sans c2"></p>
     </div>
   </div>
+
   <div id="side">
     <div class="top">
       <div><p id="day"></p><p id="date" class="sans"></p></div>
@@ -79,25 +101,41 @@ body.noart #bar{grid-column:1/2}
       <p class="label sans">India · the last few days</p>
       <ol id="newslist"></ol>
     </section>
-    <section id="wordbox">
-      <p class="label sans">Speak clearly</p>
-      <p><span id="word"></span>&nbsp;&nbsp;<span id="say" class="sans"></span></p>
-      <p id="def" class="sans"></p>
-      <p id="tip" class="sans"></p>
-      <p id="ex"></p>
-      <p id="drill" class="sans"></p>
+    <section id="todo" class="sans">
+      <p class="label">Today</p>
+      <ul id="todolist"></ul>
     </section>
-    <section id="notebox"><p id="note"></p></section>
+    <section id="notebox"><p id="note" class="c2"></p></section>
   </div>
+
   <div id="bar" class="sans">
-    <div id="weather"><p id="temp"></p><p id="wdesc"></p></div>
-    <div id="todo"><p class="label">Today</p><ul id="todolist"></ul></div>
+    <div id="weather">
+      <div id="wicon"></div>
+      <div class="wmain">
+        <p><span id="temp"></span><span id="wcond"></span></p>
+        <div id="range"><span id="lo"></span><div class="track"><div id="dot"></div></div><span id="hi"></span></div>
+        <p id="aqi"></p>
+      </div>
+      <div id="hours"></div>
+    </div>
+    <div id="wordbox">
+      <p class="label">Word of the day</p>
+      <div>
+        <p><span id="word" style="font-family:Georgia,serif"></span>&nbsp;&nbsp;<span id="say"></span></p>
+        <p id="def" class="c2"></p>
+        <p id="tip" class="c1"></p>
+      </div>
+      <div>
+        <p id="ex" class="c2" style="font-family:Georgia,serif"></p>
+        <p id="drill" class="c2"></p>
+      </div>
+    </div>
   </div>
 </div>
 <p id="status" class="sans"></p>
 
 <script>
-const OWNER='shantanuatul', REPO='daily-screen', BRANCH='main';
+const OWNER='your-github-username', REPO='daily-screen', BRANCH='main';
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -126,6 +164,17 @@ async function gh(path){
   return getJSON(`./${path}?t=${Date.now()}`);
 }
 
+function fit(){
+  for(const id of ['art','side','weather','wordbox']){
+    const box=$(id);
+    if(!box||box.classList.contains('hide')) continue;
+    let k=1; box.style.setProperty('--k','1');
+    while(k>.7&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){
+      k-=.05; box.style.setProperty('--k',k.toFixed(2));
+    }
+  }
+}
+
 const booted=dayKey();
 function tick(){
   const d=new Date();
@@ -140,14 +189,45 @@ function applyTheme(cfg){
   document.body.classList.toggle('dark', m==='dark'||(m==='auto'&&(h>=19||h<6)));
 }
 
+const CLOUD='<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/>';
+const ICONS={
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  part:'<path d="M8 2.5V4M2.5 8H4M4.1 4.1l1 1M11.9 4.1l-1 1"/><path d="M5 10.5a3.2 3.2 0 0 1 6-2"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1A3 3 0 0 0 9 20z"/>',
+  cloud:CLOUD,
+  rain:CLOUD+'<path d="M9 20l-1 2.5M13 20l-1 2.5M17 20l-1 2.5"/>',
+  fog:'<path d="M4 8h16M3 12h18M5 16h14M7 20h10"/>',
+  storm:CLOUD+'<path d="M12.5 14l-2 3.5h3l-2 4"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+const kind=(c,day)=>c===0?(day?'sun':'moon'):c<=2?(day?'part':'cloud'):c===3?'cloud':c<=48?'fog':(c<=67||(c>=80&&c<=82))?'rain':c>=95?'storm':'cloud';
 const WMO=c=>c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog or mist':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':'Thunderstorm';
+const AQI=v=>v<=50?['Good','#9bd17a']:v<=100?['Moderate','#f3d66b']:v<=150?['Unhealthy for sensitive groups','#f5a65b']:v<=200?['Unhealthy','#ef7b6c']:v<=300?['Very unhealthy','#b996d6']:['Hazardous','#a8737a'];
+
 async function weather(cfg){
   const {lat,lon,name}=cfg.city;
-  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
-  let aqi='';
-  try{const a=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`);aqi=` · AQI ${Math.round(a.current.us_aqi)} (US scale)`}catch(e){}
-  $('temp').textContent=Math.round(w.current.temperature_2m)+'°';
-  $('wdesc').textContent=`${name} · ${WMO(w.current.weather_code)}\nHigh ${Math.round(w.daily.temperature_2m_max[0])}° · Low ${Math.round(w.daily.temperature_2m_min[0])}°${aqi}`;
+  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`);
+  const c=w.current, lo=w.daily.temperature_2m_min[0], hi=w.daily.temperature_2m_max[0];
+  $('wicon').innerHTML=svg(kind(c.weather_code,c.is_day));
+  $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  $('wcond').textContent=`${WMO(c.weather_code)} · ${name}`;
+  $('lo').textContent=Math.round(lo)+'°';
+  $('hi').textContent=Math.round(hi)+'°';
+  const pos=hi>lo?Math.min(1,Math.max(0,(c.temperature_2m-lo)/(hi-lo))):.5;
+  $('dot').style.left=(pos*100)+'%';
+  const i0=Math.max(0,w.hourly.time.indexOf(c.time.slice(0,13)+':00'));
+  $('hours').replaceChildren(...[3,6,9,12].map(n=>{
+    const i=Math.min(i0+n,w.hourly.time.length-1), d=make('div','hr'), ic=make('div');
+    ic.innerHTML=svg(kind(w.hourly.weather_code[i],w.hourly.is_day[i]));
+    d.append(make('span','',new Date(w.hourly.time[i]).toLocaleTimeString('en-IN',{hour:'numeric'})),ic,make('b','',Math.round(w.hourly.temperature_2m[i])+'°'));
+    return d;
+  }));
+  try{
+    const a=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`);
+    const v=Math.round(a.current.us_aqi), [label,col]=AQI(v);
+    $('aqi').textContent=`Air quality ${v} · ${label}`;
+    $('aqi').style.background=col; show('aqi',true);
+  }catch(e){show('aqi',false)}
 }
 
 async function fromCleveland(a,seed){
@@ -203,7 +283,7 @@ function showArt(r){
       $('arttitle').textContent=r.title||'Untitled';
       $('artmeta').textContent=[r.meta,r.src].filter(Boolean).join('  ·  ');
       $('artstory').textContent=r.story||'';
-      img.classList.add('on'); resolve();
+      img.classList.add('on'); fit(); resolve();
     };
     img.onerror=()=>reject(new Error('image file would not load'));
     img.referrerPolicy='no-referrer';
@@ -250,16 +330,20 @@ function tint(url){
 const fmtDay=iso=>new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 async function news(cfg){
   const pin=cfg.pinned||{};
-  let items=[];
-  try{items=((await gh('news.json')).top||[]).slice()}catch(e){}
+  let data={};
+  try{data=await gh('news.json')}catch(e){}
+  let items=(data.top||data.items||[]).slice();
   if(pin.title) items.unshift({title:pin.title,summary:pin.context,source:'Pinned by you'});
   items=items.slice(0,3);
-  if(!items.length) return show('news',false);
+  if(!items.length){
+    $('newslist').replaceChildren(make('li','empty sans','No headlines yet. They appear after the next "Daily news" run in GitHub Actions.'));
+    return;
+  }
   $('newslist').replaceChildren(...items.map((n,i)=>{
     const li=make('li');
-    li.append(make('p',i?'h':'h lead',n.title));
-    li.append(make('p','nmeta sans',[n.source,n.date?fmtDay(n.date):'',n.outlets>1?`covered by ${n.outlets} outlets`:''].filter(Boolean).join(' · ')));
-    if(i===0&&n.summary) li.append(make('p','sum sans',n.summary));
+    li.append(make('p',i?'h c2':'h lead c2',n.title));
+    li.append(make('p','nmeta sans c1',[n.source,n.date?fmtDay(n.date):'',n.outlets>1?`covered by ${n.outlets} outlets`:''].filter(Boolean).join(' · ')));
+    if(i===0&&n.summary) li.append(make('p','sum sans c2',n.summary));
     return li;
   }));
 }
@@ -280,7 +364,9 @@ async function word(cfg){
 }
 
 function todo(cfg){
-  $('todolist').replaceChildren(...(cfg.actions||[]).map(a=>make('li',a.done?'done':'',a.text)));
+  const list=cfg.actions||[];
+  $('todolist').classList.toggle('two',list.length>5);
+  $('todolist').replaceChildren(...list.map(a=>make('li',a.done?'done':'',a.text)));
 }
 
 async function run(){
@@ -299,6 +385,7 @@ async function run(){
   if(on('word')) jobs.push(word(cfg));
   if(on('weather')&&cfg.city) jobs.push(weather(cfg));
   const bad=(await Promise.allSettled(jobs)).filter(r=>r.status==='rejected').length;
+  fit();
   const d=new Date();
   $('status').textContent=`Updated ${pad(d.getHours())}:${pad(d.getMinutes())}${bad?` · ${bad} source(s) failed`:''}`;
 }
