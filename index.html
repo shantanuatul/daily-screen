@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily</title>
+<style>
+:root{--bg:#f3efe6;--ink:#1c1a17;--muted:#6d675c;--line:rgba(0,0,0,.13)}
+body{--tint:#ddd6c6}
+body.dark{--bg:#12110e;--ink:#eee8da;--muted:#9f998b;--line:rgba(255,255,255,.14);--tint:#2a2721}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+.sans{font-family:"Helvetica Neue",Arial,sans-serif}
+#screen{height:100vh;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:minmax(0,1fr) auto}
+#art{background:var(--tint);transition:background 3s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vw 3vw 2vw;gap:1.2vw;min-height:0}
+#artimg{max-width:100%;max-height:72vh;object-fit:contain;box-shadow:0 .8vw 2.5vw rgba(0,0,0,.3);opacity:0;transition:opacity 1.5s}
+#artimg.on{opacity:1}
+#artcap{align-self:stretch}
+#arttitle{font-size:1.5vw;font-style:italic}
+#artmeta{font-size:.95vw;color:var(--muted);margin-top:.3vw}
+#artstory{font-size:.95vw;color:var(--muted);margin-top:.5vw;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#side{padding:2.6vw 3vw;display:flex;flex-direction:column;gap:2vw;min-height:0}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+#date{font-size:1.2vw;color:var(--muted)}
+#clock{font-size:3.6vw}
+.label{font-size:.85vw;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.6vw}
+section{border-top:1px solid var(--line);padding-top:1.2vw}
+#headline{font-size:2.2vw;line-height:1.22}
+#context{font-size:1.15vw;line-height:1.5;color:var(--muted);margin-top:.8vw;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#src{font-size:.85vw;color:var(--muted);margin-top:.6vw}
+#wordbox{margin-top:auto}
+#word{font-size:2.6vw}
+#pos{font-size:1vw;color:var(--muted);font-style:italic}
+#def{font-size:1.15vw;line-height:1.5;margin-top:.4vw}
+#ex{font-size:1.05vw;color:var(--muted);font-style:italic;margin-top:.4vw}
+#note{font-size:1.25vw;font-style:italic}
+#bar{grid-column:1/3;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 2fr}
+#weather{padding:1.3vw 3vw;border-right:1px solid var(--line);display:flex;gap:1.5vw;align-items:center}
+#temp{font-size:3vw}
+#wdesc{font-size:1.05vw;color:var(--muted);line-height:1.5;white-space:pre-line}
+#todo{padding:1.3vw 3vw}
+#todolist{list-style:none;display:flex;flex-wrap:wrap;gap:.6vw 2.4vw;font-size:1.35vw}
+#todolist li::before{content:"○  ";color:var(--muted)}
+#todolist li.done{color:var(--muted);text-decoration:line-through}
+#todolist li.done::before{content:"●  "}
+.hide{display:none!important}
+body.noart #screen{grid-template-columns:1fr}
+body.noart #bar{grid-column:1/2}
+#status{position:fixed;right:.8vw;bottom:.5vw;font-size:.7vw;color:var(--muted);opacity:.6}
+</style>
+</head>
+<body>
+<div id="screen">
+  <div id="art">
+    <img id="artimg" alt="">
+    <div id="artcap">
+      <p id="arttitle"></p>
+      <p id="artmeta" class="sans"></p>
+      <p id="artstory" class="sans"></p>
+    </div>
+  </div>
+  <div id="side">
+    <div class="top"><p id="date" class="sans"></p><p id="clock"></p></div>
+    <section id="news">
+      <p class="label sans">India today</p>
+      <p id="headline"></p>
+      <p id="context" class="sans"></p>
+      <p id="src" class="sans"></p>
+    </section>
+    <section id="wordbox">
+      <p class="label sans">Word of the day</p>
+      <p><span id="word"></span>&nbsp; <span id="pos"></span></p>
+      <p id="def" class="sans"></p>
+      <p id="ex"></p>
+    </section>
+    <section id="notebox"><p id="note"></p></section>
+  </div>
+  <div id="bar" class="sans">
+    <div id="weather"><p id="temp"></p><p id="wdesc"></p></div>
+    <div id="todo"><p class="label">Today</p><ul id="todolist"></ul></div>
+  </div>
+</div>
+<p id="status" class="sans"></p>
+
+<script>
+const OWNER='your-github-username', REPO='daily-screen', BRANCH='main';
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const localDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const strip=s=>(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
+
+async function gh(path){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,
+      {headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+    if(r.ok) return await r.json();
+  }catch(e){}
+  return getJSON(`./${path}?t=${Date.now()}`);
+}
+
+const booted=dayKey();
+function tick(){
+  const d=new Date();
+  $('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  if(dayKey(d)!==booted) location.reload();
+}
+
+function applyTheme(cfg){
+  const m=(cfg.theme&&cfg.theme.mode)||'auto', h=new Date().getHours();
+  document.body.classList.toggle('dark', m==='dark'||(m==='auto'&&(h>=19||h<6)));
+}
+
+const WMO=c=>c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog or mist':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':'Thunderstorm';
+async function weather(cfg){
+  const {lat,lon,name}=cfg.city;
+  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+  let aqi='';
+  try{const a=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`);aqi=` · AQI ${Math.round(a.current.us_aqi)} (US scale)`}catch(e){}
+  $('temp').textContent=Math.round(w.current.temperature_2m)+'°';
+  $('wdesc').textContent=`${name} · ${WMO(w.current.weather_code)}\nHigh ${Math.round(w.daily.temperature_2m_max[0])}° · Low ${Math.round(w.daily.temperature_2m_min[0])}°${aqi}`;
+}
+
+let artKey='';
+async function art(cfg){
+  const a=cfg.art||{};
+  const key=[dayKey(),a.medium||'any',a.region||'any',a.shuffle||0].join('|');
+  if(key===artKey) return;
+  const base='https://openaccess-api.clevelandart.org/api/artworks/?';
+  const p=new URLSearchParams({cc0:'1',has_image:'1',limit:'1'});
+  if(a.medium&&a.medium!=='any') p.set('type',a.medium);
+  if(a.region==='india') p.set('department','Indian and Southeast Asian Art');
+  let total=((await getJSON(base+p)).info||{}).total||0;
+  if(!total){p.delete('type');p.delete('department');total=(await getJSON(base+p)).info.total}
+  p.set('skip',String(hash(key)%total));
+  const w=(await getJSON(base+p)).data[0];
+  const img=$('artimg');
+  img.classList.remove('on');
+  img.onload=()=>img.classList.add('on');
+  img.src=w.images.web.url;
+  $('arttitle').textContent=w.title||'Untitled';
+  const who=(w.creators&&w.creators[0]&&w.creators[0].description)||[].concat(w.culture||[])[0]||'';
+  $('artmeta').textContent=[who,w.creation_date,w.technique||w.type].filter(Boolean).join(' · ');
+  $('artstory').textContent=strip(w.fun_fact||w.wall_description||w.description);
+  artKey=key;
+  if(!cfg.theme||cfg.theme.tint!==false) tint(w.images.web.url);
+}
+
+function tint(url){
+  const i=new Image(); i.crossOrigin='anonymous';
+  i.onload=()=>{try{
+    const c=document.createElement('canvas');c.width=c.height=16;
+    const x=c.getContext('2d');x.drawImage(i,0,0,16,16);
+    const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;
+    for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2]}
+    const n=d.length/4, dark=document.body.classList.contains('dark'), t=dark?0:255, m=dark?.65:.55;
+    const mix=v=>Math.round(v/n*(1-m)+t*m);
+    document.body.style.setProperty('--tint',`rgb(${mix(r)},${mix(g)},${mix(b)})`);
+  }catch(e){}};
+  i.src=url;
+}
+
+async function news(cfg){
+  const pin=cfg.pinned||{};
+  let item;
+  if(pin.title) item={title:pin.title,summary:pin.context,source:'Pinned by you'};
+  else item=((await gh('news.json')).items||[])[0];
+  if(!item) return show('news',false);
+  $('headline').textContent=item.title;
+  $('context').textContent=item.summary||'';
+  $('src').textContent=item.source||'';
+}
+
+function word(cfg){
+  const L=cfg.words||[];
+  if(!L.length) return show('wordbox',false);
+  const w=L[localDay()%L.length];
+  $('word').textContent=w.word; $('pos').textContent=w.pos||'';
+  $('def').textContent=w.def||''; $('ex').textContent=w.example||'';
+}
+
+function todo(cfg){
+  $('todolist').replaceChildren(...(cfg.actions||[]).map(a=>{
+    const li=document.createElement('li');li.textContent=a.text;if(a.done)li.className='done';return li;
+  }));
+}
+
+async function run(){
+  let cfg;
+  try{cfg=await gh('config.json')}catch(e){$('status').textContent='Could not load settings';return}
+  applyTheme(cfg);
+  const m=cfg.modules||{}, on=k=>m[k]!==false;
+  document.body.classList.toggle('noart',!on('art'));
+  show('art',on('art'));show('news',on('news'));show('wordbox',on('word'));
+  show('weather',on('weather')&&!!cfg.city);show('todo',on('actions'));
+  $('note').textContent=cfg.note||'';show('notebox',!!cfg.note);
+  if(on('word')) word(cfg);
+  if(on('actions')) todo(cfg);
+  const jobs=[];
+  if(on('art')) jobs.push(art(cfg));
+  if(on('news')) jobs.push(news(cfg));
+  if(on('weather')&&cfg.city) jobs.push(weather(cfg));
+  const bad=(await Promise.allSettled(jobs)).filter(r=>r.status==='rejected').length;
+  const d=new Date();
+  $('status').textContent=`Updated ${pad(d.getHours())}:${pad(d.getMinutes())}${bad?` · ${bad} source(s) failed`:''}`;
+}
+
+tick(); setInterval(tick,20000);
+run(); setInterval(run,5*60000);
+</script>
+</body>
+</html>
